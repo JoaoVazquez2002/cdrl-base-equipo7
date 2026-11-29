@@ -1,9 +1,9 @@
 === RECOVERY METRICS - CDRL FAULT TOLERANCE SIMULATION ===
-Timestamp: 2026-11-01T18:24:22.263907+00:00
-Registros antes del fallo: 2
+Timestamp: 2026-11-29T10:51:13.813435+00:00
+Registros antes del fallo: 210
 Registros eliminados (falla controlada): 1 (eventId: evt_v1_001)
-Registros durante el fallo: 1
-Registros tras recuperación: 2
-Tiempo de recuperación: 12.397 ms (0.012397 s)
+Registros durante el fallo: 209
+Registros tras recuperación: 210
+Tiempo de recuperación: 16.654 ms (0.016654 s)
 Consistencia de datos: OK / CONSISTENTE
 Resultado: EXITOSO

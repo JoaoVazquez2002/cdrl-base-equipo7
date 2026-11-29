@@ -1,0 +1,137 @@
+{
+  "assignmentId": "m12-ensayo-operativo",
+  "milestone": "m12-ensayo-operativo",
+  "week": "Semana 12 — M12",
+  "semana": 12,
+  "commitSha": "PENDING_FINAL_COMMIT_SHA",
+  "commands": [
+    "make setup",
+    "make verify",
+    "make run"
+  ],
+  "results": {
+    "overall_status": "PASSED",
+    "suite_m12": "4 passed",
+    "suite_completa": "50 passed",
+    "artifacts": [
+      "artifacts/m12_operational_drill.json",
+      "artifacts/m12_tests.xml",
+      "artifacts/test_results.xml",
+      "artifacts/recovery_metrics.txt"
+    ]
+  },
+  "assumptions": [
+    "El entorno local utiliza Docker Compose (PostgreSQL 16-alpine y MongoDB) como respaldo reproducible equivalente a AWS Academy Learner Lab.",
+    "Las pruebas y métricas utilizan exclusivamente fixtures sintéticos (seed=42) y configuración mediante variables de entorno."
+  ],
+  "limitations": [
+    "Métricas p50/p95 y RTO medidas sobre contenedores Docker Compose locales (single-node, loopback), no equivalentes a latencias de producción multi-AZ en AWS.",
+    "Con 200 documentos sintéticos (56 coincidentes y offset efectivo 36) el working set cabe en RAM; el beneficio asintótico O(1) vs O(N) se acentúa a mayor volumen.",
+    "La restauración idempotente carga el JSON del fixture en memoria antes de bulk_write; backups mayores a la RAM disponible requieren streaming.",
+    "sanitize_payload enmascara llaves declaradas en AUDIT_MASKED_FIELDS y no inspecciona patrones regex en texto libre.",
+    "killAllSessions en MongoDB es best-effort y requiere privilegios administrativos; no sustituye políticas de red/Security Groups en AWS."
+  ],
+  "_meta": {
+    "hito": "M12",
+    "semana": 12,
+    "titulo": "Ensayo operativo, runbook y release (Semana 12 — M12)",
+    "commit_sha": "PENDING_FINAL_COMMIT_SHA",
+    "rama_trabajo": "feature/m12-ensayo-operativo",
+    "adr_referencia": "docs/ADR-012-ensayo-operativo-runbook.md",
+    "fixture_referencia": "fixtures/m12_operational_drill.json",
+    "artefacto_machine_readable": "artifacts/m12_operational_drill.json",
+    "fecha_ejecucion": "2026-11-29T10:51:13Z",
+    "entorno": {
+      "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64",
+      "python_version": "3.14.4",
+      "pymongo_version": "4.6.2",
+      "mongodb_version": "8.3.11",
+      "postgres_image": "postgres:16-alpine",
+      "respaldo": "Docker Compose local"
+    }
+  },
+  "criterios_evaluacion": {
+    "C1_tercero_puede_levantar_y_verificar": {
+      "descripcion": "Un tercero puede levantar desde cero, verificar todas las pruebas y ejecutar la ruta crítica mediante make setup && make verify && make run.",
+      "estado": "COMPLETADO",
+      "evidencia": [
+        "Makefile",
+        "README.md",
+        ".env.example",
+        "docker-compose.yml"
+      ]
+    },
+    "C2_informe_enlaza_requisitos_con_pruebas": {
+      "descripcion": "El informe técnico (ADR-012) enlaza explícitamente cada requisito de M01-M12 con su módulo, pruebas y artefactos.",
+      "estado": "COMPLETADO",
+      "referencia": "docs/ADR-012-ensayo-operativo-runbook.md#matriz-de-trazabilidad-requisitos--código--pruebas--artefactos"
+    },
+    "C3_runbook_diagnostico_recuperacion_rollback": {
+      "descripcion": "Runbook operativo con procedimientos reproducibles de diagnóstico, recuperación idempotente ante pérdida y rollback.",
+      "estado": "COMPLETADO",
+      "referencia": "docs/ADR-012-ensayo-operativo-runbook.md#runbook-operativo-guía-para-terceros-diagnóstico-recuperación-y-rollback"
+    },
+    "C4_reporta_p95_fallos_y_limites_sin_exagerar": {
+      "descripcion": "Reporte empírico honesto de latencias p50/p95, fallos inyectados/recuperados y límites reales del entorno de prueba.",
+      "estado": "COMPLETADO",
+      "artefacto": "artifacts/m12_operational_drill.json"
+    },
+    "C5_cero_credenciales_y_config_por_env": {
+      "descripcion": "Uso exclusivo de fixtures sintéticos y variables de entorno, sin credenciales reales, tokens, datos personales ni cadenas de conexión en Git.",
+      "estado": "COMPLETADO",
+      "archivos_revisados": [
+        ".env.example",
+        "fixtures/m12_operational_drill.json",
+        "src/m12_operational_drill.py",
+        "tests/test_m12_operational_drill.py"
+      ]
+    }
+  },
+  "resultados_pruebas": {
+    "suite_m12": {
+      "comando": "PYTHONPATH=. ./venv/bin/pytest tests/test_m12_operational_drill.py -v --junitxml=artifacts/m12_tests.xml",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "duracion_segundos": 5.04,
+      "casos": [
+        "test_caso_normal_ensayo_operativo_integrado",
+        "test_caso_limite_1_carga_concurrente_recuperacion_y_rollback_idempotente",
+        "test_caso_limite_2_rafaga_abuso_con_secretos_anidados_y_remediacion",
+        "test_fallo_declarado_violaciones_de_contrato_seguridad_y_recuperacion"
+      ]
+    },
+    "suite_completa": {
+      "comando": "PYTHONPATH=. ./venv/bin/pytest tests/ -v --junitxml=artifacts/test_results.xml",
+      "total": 50,
+      "passed": 50,
+      "failed": 0,
+      "errors": 0,
+      "duracion_segundos": 14.85,
+      "xml_report": "artifacts/test_results.xml"
+    }
+  },
+  "metricas_observadas": {
+    "carga_sintetica_documentos": 200,
+    "iteraciones_benchmark": 50,
+    "offset_efectivo": 36,
+    "cursor_pagination_p50_ms": 1.2471,
+    "cursor_pagination_p95_ms": 2.1507,
+    "offset_pagination_p50_ms": 1.1301,
+    "offset_pagination_p95_ms": 2.2112,
+    "recuperacion_fallo_rto_ms": 1.1719,
+    "simulacion_backup_rto_ms": 16.6541,
+    "perdida_residual": 0,
+    "rollback_cero_perdida": true,
+    "secretos_filtrados_en_auditoria": false,
+    "actor_abusivo_bloqueado": true
+  },
+  "limites_declarados": [
+    "Métricas p50/p95 y RTO medidas sobre contenedores Docker Compose locales (single-node, loopback), no equivalentes a latencias de producción multi-AZ en AWS.",
+    "Con 200 documentos sintéticos (56 coincidentes y offset efectivo 36) el working set cabe en RAM; el beneficio asintótico O(1) vs O(N) se acentúa a mayor volumen.",
+    "La restauración idempotente carga el JSON del fixture en memoria antes de bulk_write; backups mayores a la RAM disponible requieren streaming.",
+    "sanitize_payload enmascara llaves declaradas en AUDIT_MASKED_FIELDS y no inspecciona patrones regex en texto libre.",
+    "killAllSessions en MongoDB es best-effort y requiere privilegios administrativos; no sustituye políticas de red/Security Groups en AWS."
+  ]
+}

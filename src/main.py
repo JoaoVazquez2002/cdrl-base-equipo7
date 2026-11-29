@@ -71,6 +71,14 @@ def ejecutar_simulacion():
     evolucionar_esquema_v2(db)
     migrar_documentos_v2(db)
     print("=> Migración compatible v1 -> v2 verificada.")
+
+    # Ejecución del ensayo operativo integral (M12 / Semana 12)
+    from src.m12_operational_drill import execute_operational_drill
+    print("\n=> Ejecutando ensayo operativo integral CDRL (M12 - Semana 12)...")
+    report_m12 = execute_operational_drill()
+    if report_m12.get("overall_status") != "PASSED":
+        raise RuntimeError("El ensayo operativo integral M12 reportó estado FAILED.")
+    print("=> Ensayo operativo integral (M12) completado y verificado.")
         
     print("=" * 60)
     print("=> Sistema CDRL iniciado y operando correctamente.")

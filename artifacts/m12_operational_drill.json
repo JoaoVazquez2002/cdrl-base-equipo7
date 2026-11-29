@@ -1,0 +1,148 @@
+{
+  "milestone": "m12-ensayo-operativo",
+  "week": 12,
+  "semana": 12,
+  "executed_at_utc": "2026-11-29T10:51:13.897186+00:00",
+  "overall_status": "PASSED",
+  "health": {
+    "environment": {
+      "timestamp_utc": "2026-11-29T10:51:13.532235+00:00",
+      "os_system": "Linux",
+      "os_release": "6.6.87.2-microsoft-standard-WSL2",
+      "os_platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+      "architecture": "x86_64",
+      "cpu_cores": 12,
+      "python_version": "3.14.4",
+      "pymongo_version": "4.6.2",
+      "mongodb_version": "8.3.11"
+    },
+    "postgres": {
+      "status": "OK",
+      "connected": true,
+      "telemetry_count": 24,
+      "devices_count": 3,
+      "telemetry_events_count": 11,
+      "operator_view_count": 24
+    },
+    "mongodb": {
+      "status": "OK",
+      "database": "cdrl_nosql",
+      "collection": "eventos_operativos",
+      "indexes_ensured": [
+        "eventId_1",
+        "idx_type_asc_id_asc",
+        "idx_type_timestamp_id",
+        "idx_timestamp_id"
+      ],
+      "total_documents": 210
+    }
+  },
+  "load_metrics": {
+    "seed": 42,
+    "synthetic_docs_injected": 200,
+    "matching_filtered_docs": 56,
+    "total_collection_docs": 210,
+    "page_size": 20,
+    "configured_deep_offset": 100,
+    "effective_deep_offset": 36,
+    "iterations": 50,
+    "offset_pagination": {
+      "sample_size": 50,
+      "p50_ms": 1.1301,
+      "p95_ms": 2.2112,
+      "avg_ms": 1.1827,
+      "min_ms": 0.4815,
+      "max_ms": 3.0693
+    },
+    "cursor_pagination": {
+      "sample_size": 50,
+      "p50_ms": 1.2471,
+      "p95_ms": 2.1507,
+      "avg_ms": 1.3221,
+      "min_ms": 0.6154,
+      "max_ms": 2.5908
+    },
+    "cursor_p95_within_target": true,
+    "p95_target_ms": 50.0,
+    "sequential_traversal": {
+      "pages_checked": 3,
+      "unique_records_traversed": 56,
+      "duplicate_detected": false
+    }
+  },
+  "fault_and_recovery": {
+    "data_loss_drill": {
+      "target_event_ids": [
+        "m12-drill-evt-v1-001",
+        "m12-drill-evt-v2-001"
+      ],
+      "baseline_count_before": 4,
+      "deleted_count": 2,
+      "baseline_count_during_fault": 2,
+      "baseline_count_after_restore": 4,
+      "baseline_count_after_idempotent_retry": 4,
+      "data_loss_remaining": 0,
+      "rto_ms": 1.1719,
+      "rto_within_target": true,
+      "rto_target_ms": 5000.0,
+      "idempotent_recovery_verified": true
+    },
+    "backup_fixture_simulation": {
+      "duration_seconds": 0.016654066000000967,
+      "duration_ms": 16.654066000000967,
+      "total_before": 210,
+      "total_after": 210,
+      "consistent": true
+    },
+    "schema_rollback_drill": {
+      "total_docs_before_rollback": 210,
+      "docs_reverted_to_v1": 210,
+      "total_docs_after_rollback": 210,
+      "zero_data_loss_on_rollback": true,
+      "v2_metadata_removed_verified": true,
+      "docs_remigrated_to_v2": 210,
+      "remigration_second_pass_matched": 0,
+      "total_docs_after_remigrate": 210
+    }
+  },
+  "security_audit": {
+    "authorized_operations_checked": 3,
+    "authorized_operations_passed": 3,
+    "secret_masking": {
+      "memory_unmutated": true,
+      "plaintext_secrets_leaked": false,
+      "sanitized_marker_present": true
+    },
+    "abuse_remediation": {
+      "actor": "actor_ensayo_m12_intruder",
+      "denied_attempts_triggered": 3,
+      "threshold": 3,
+      "window_seconds": 60,
+      "remediation_triggered": true,
+      "actor_blocked_in_db": true,
+      "alert_logged_in_audit": true
+    }
+  },
+  "known_limits": [
+    {
+      "area": "Topología y Red",
+      "limit": "Las métricas p50/p95 y RTO fueron medidas sobre contenedores Docker Compose locales (single-node, red loopback sin latencia multi-AZ ni contención de IOPS compartidos). No representan latencias absolutas de producción en AWS RDS / DocumentDB."
+    },
+    {
+      "area": "Escala de Carga Sintética",
+      "limit": "El ensayo inyectó 200 documentos sintéticos (con 56 coincidentes para el filtro de lectura). La ventaja de paginación por cursor O(1) sobre skip/limit O(N) se observa de forma acotada al working set en memoria RAM de MongoDB."
+    },
+    {
+      "area": "Consumo de Memoria en Restauración",
+      "limit": "La restauración idempotente carga el archivo JSON del fixture en memoria antes de ejecutar bulk_write(UpdateOne); backups superiores a la RAM disponible requieren lectura por streaming (chunking)."
+    },
+    {
+      "area": "Alcance de Enmascaramiento",
+      "limit": "sanitize_payload enmascara campos por coincidencia exacta de nombre de llave (AUDIT_MASKED_FIELDS). No inspecciona patrones regex ni tokens JWT incrustados dentro de cadenas de texto libre en campos no listados."
+    },
+    {
+      "area": "Estado de Integración Relacional",
+      "limit": "Verificación de salud PostgreSQL reportó estado 'OK' en este nodo; la revocación de sesiones MongoDB (killAllSessions) requiere privilegios administrativos y no sustituye políticas de firewall/Security Groups en AWS Academy Learner Lab."
+    }
+  ]
+}
