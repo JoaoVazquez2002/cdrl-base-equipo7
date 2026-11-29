@@ -27,7 +27,10 @@ verify:
 	@echo "=> Ejecutando pruebas automatizadas y generando XML en artifacts/..."
 	mkdir -p artifacts
 	PYTHONPATH=. ./venv/bin/pytest tests/test_m07_evolucion.py -v --junitxml=artifacts/m07_tests.xml
+	PYTHONPATH=. ./venv/bin/pytest tests/test_m09_security.py -v --junitxml=artifacts/m09_tests.xml
+	PYTHONPATH=. ./venv/bin/pytest tests/test_m12_operational_drill.py -v --junitxml=artifacts/m12_tests.xml
 	PYTHONPATH=. ./venv/bin/pytest tests/ -v --junitxml=artifacts/test_results.xml
+	PYTHONPATH=. ./venv/bin/python src/m12_operational_drill.py --output artifacts/m12_operational_drill.json
 
 run:
 	@echo "=> Ejecutando ruta crítica y simulador del sistema CDRL..."

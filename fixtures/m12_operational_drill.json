@@ -1,0 +1,155 @@
+{
+  "_meta": {
+    "description": "Fixtures sintéticos para el Ensayo Operativo Integral CDRL (Hito M12 / Semana 12). Define eventos base v1/v2, escenarios de fallo y rollback, cargas de auditoría con secretos ficticios y umbrales operativos declarados.",
+    "milestone": "m12-ensayo-operativo",
+    "semana": 12,
+    "classroom_title": "[Semana 13] M12 — Ensayo operativo, runbook y release",
+    "schema_version": 1,
+    "seed": 42,
+    "generated_for": [
+      "src/m12_operational_drill.py",
+      "tests/test_m12_operational_drill.py"
+    ]
+  },
+  "baseline_events": [
+    {
+      "eventId": "m12-drill-evt-v1-001",
+      "type": "temperature_reading",
+      "source": "sensor-drill-alpha-01",
+      "timestamp": "2026-11-20T08:00:00+00:00",
+      "payload": {
+        "temperature": 21.8
+      }
+    },
+    {
+      "eventId": "m12-drill-evt-v1-002",
+      "type": "humidity",
+      "source": "sensor-drill-beta-02",
+      "timestamp": "2026-11-20T08:05:00+00:00",
+      "payload": {
+        "humidity": 54.2
+      }
+    },
+    {
+      "eventId": "m12-drill-evt-v2-001",
+      "type": "temperature_reading",
+      "source": "sensor-drill-alpha-01",
+      "timestamp": "2026-11-20T08:10:00+00:00",
+      "schemaVersion": 2,
+      "firmwareVersion": "v2.1.0-lts",
+      "status": "OPERATIONAL",
+      "payload": {
+        "temperature": 22.4,
+        "metrics": {
+          "temperature": 22.4,
+          "unit": "celsius"
+        }
+      }
+    },
+    {
+      "eventId": "m12-drill-evt-v2-002",
+      "type": "temperature_reading",
+      "source": "sensor-drill-gamma-03",
+      "timestamp": "2026-11-20T08:15:00+00:00",
+      "schemaVersion": 2,
+      "firmwareVersion": "v2.1.0-lts",
+      "status": "OPERATIONAL",
+      "payload": {
+        "temperature": 24.9,
+        "metrics": {
+          "temperature": 24.9,
+          "unit": "celsius"
+        }
+      }
+    }
+  ],
+  "fault_scenarios": {
+    "document_loss_drill": {
+      "target_event_ids": [
+        "m12-drill-evt-v1-001",
+        "m12-drill-evt-v2-001"
+      ],
+      "description": "Eliminación controlada de documentos críticos en eventos_operativos para medir RTO y validar recuperación idempotente sin duplicados."
+    },
+    "schema_rollback_drill": {
+      "description": "Reversión controlada de documentos v2 hacia v1 mediante revertir_migracion_v1 y posterior re-migración idempotente a v2 conservando el 100% de las métricas."
+    }
+  },
+  "security_drill_scenarios": {
+    "authorized_operations": [
+      {
+        "actor": "drill_reader_sintetico",
+        "role": "cdrl_reader",
+        "action": "find",
+        "resource": "eventos_operativos"
+      },
+      {
+        "actor": "drill_writer_sintetico",
+        "role": "cdrl_writer",
+        "action": "insert",
+        "resource": "eventos_operativos"
+      },
+      {
+        "actor": "drill_auditor_sintetico",
+        "role": "cdrl_auditor",
+        "action": "find",
+        "resource": "audit_logs"
+      }
+    ],
+    "secret_masking_payload": {
+      "eventId": "m12-drill-mask-001",
+      "sensor": "sensor-drill-sec-01",
+      "temperature": 23.1,
+      "password": "clave_sintetica_ensayo_m12",
+      "token": "eyJfake_m12_drill_jwt_token",
+      "api_key": "FAKE-M12-DRILL-KEY-0001",
+      "auth_config": {
+        "secret": "secreto_anidado_ensayo_m12",
+        "credential": "credencial_anidada_ensayo_m12",
+        "region": "us-east-1-sim"
+      }
+    },
+    "abuse_burst": {
+      "actor": "actor_ensayo_m12_intruder",
+      "attempts": [
+        {
+          "role": "cdrl_reader",
+          "action": "insert",
+          "resource": "eventos_operativos",
+          "payload": {
+            "attempt": 1,
+            "password": "intento_sintetico_password_1"
+          }
+        },
+        {
+          "role": "cdrl_reader",
+          "action": "delete",
+          "resource": "eventos_operativos",
+          "payload": {
+            "attempt": 2,
+            "token": "intento_sintetico_token_2"
+          }
+        },
+        {
+          "role": "cdrl_writer",
+          "action": "find",
+          "resource": "audit_logs",
+          "payload": {
+            "attempt": 3,
+            "api_key": "intento_sintetico_apikey_3"
+          }
+        }
+      ]
+    }
+  },
+  "limits_and_thresholds": {
+    "workload_docs_default": 200,
+    "benchmark_iterations_default": 50,
+    "page_size_default": 20,
+    "deep_offset_baseline": 100,
+    "max_cursor_p95_target_ms": 50.0,
+    "recovery_rto_target_ms": 5000.0,
+    "abuse_threshold": 3,
+    "abuse_window_seconds": 60
+  }
+}
