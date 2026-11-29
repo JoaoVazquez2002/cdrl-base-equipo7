@@ -3,7 +3,7 @@
   "milestone": "m12-ensayo-operativo",
   "week": "Semana 12 — M12",
   "semana": 12,
-  "commitSha": "PENDING_FINAL_COMMIT_SHA",
+  "commitSha": "1902baa03af21c5cf18a70edc0feed1cf1027e45",
   "commands": [
     "make setup",
     "make verify",
@@ -35,7 +35,7 @@
     "hito": "M12",
     "semana": 12,
     "titulo": "Ensayo operativo, runbook y release (Semana 12 — M12)",
-    "commit_sha": "PENDING_FINAL_COMMIT_SHA",
+    "commit_sha": "1902baa03af21c5cf18a70edc0feed1cf1027e45",
     "rama_trabajo": "feature/m12-ensayo-operativo",
     "adr_referencia": "docs/ADR-012-ensayo-operativo-runbook.md",
     "fixture_referencia": "fixtures/m12_operational_drill.json",
